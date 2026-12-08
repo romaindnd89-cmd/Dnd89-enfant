@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { prefersReduced, useMotionReduced } from '../lib/motion';
 import { motion } from 'motion/react';
 import GateScenery from './GateScenery';
+import PortalSparks from './PortalSparks';
 
 /**
  * Écran d'entrée : un portail d'énergie tourbillonnante (rendu en temps réel
@@ -253,6 +254,7 @@ export default function PortalGate({ onEnter }: PortalGateProps) {
           )}
 
           <StoneRing still={reduced} />
+          {!reduced && <PortalSparks />}
         </motion.button>
 
         <motion.div
