@@ -321,6 +321,30 @@ export default function App() {
 
             <InstallButton />
 
+            {/* Guide du parent */}
+            <button
+              onClick={() => {
+                setShowParentGuide(true);
+                window.scrollTo(0, 0);
+              }}
+              className="group w-full mb-6 glass-dark backdrop-blur-md rounded-2xl p-5 sm:p-6 flex items-center justify-between text-left hover:border-amber-300/50 transition-colors"
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full border border-amber-300/40 bg-amber-300/10 flex items-center justify-center shrink-0">
+                  <BookOpen className="w-6 h-6 text-amber-300" />
+                </div>
+                <div>
+                  <h3 className="font-display font-bold text-lg sm:text-xl text-amber-100 tracking-wide">
+                    Guide du parent débutant
+                  </h3>
+                  <p className="text-slate-300/90 text-sm sm:text-base">
+                    Jamais joué ? Les règles et les dés expliqués en cinq minutes.
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="w-6 h-6 text-amber-300/60 group-hover:text-amber-300 group-hover:translate-x-1 transition-all shrink-0" />
+            </button>
+
             {/* Onglets */}
             <div className="glass-dark backdrop-blur-md rounded-2xl p-1.5 mb-8 grid grid-cols-3 gap-1.5">
               <TabButton
@@ -355,30 +379,6 @@ export default function App() {
                   exit={{ opacity: 0, y: -14 }}
                   transition={{ duration: 0.3 }}
                 >
-                  {/* Guide du parent */}
-                  <button
-                    onClick={() => {
-                      setShowParentGuide(true);
-                      window.scrollTo(0, 0);
-                    }}
-                    className="group w-full mb-6 glass-dark backdrop-blur-md rounded-2xl p-5 sm:p-6 flex items-center justify-between text-left hover:border-amber-300/50 transition-colors"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-full border border-amber-300/40 bg-amber-300/10 flex items-center justify-center shrink-0">
-                        <BookOpen className="w-6 h-6 text-amber-300" />
-                      </div>
-                      <div>
-                        <h3 className="font-display font-bold text-lg sm:text-xl text-amber-100 tracking-wide">
-                          Guide du parent débutant
-                        </h3>
-                        <p className="text-slate-300/90 text-sm sm:text-base">
-                          Jamais joué ? Les règles et les dés expliqués en cinq minutes.
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-6 h-6 text-amber-300/60 group-hover:text-amber-300 group-hover:translate-x-1 transition-all shrink-0" />
-                  </button>
-
                   <StoryFilters
                     value={filters}
                     onChange={setFilters}
