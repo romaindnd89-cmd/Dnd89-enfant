@@ -15,6 +15,7 @@ import LutinsCampaign from './campaigns/LutinsCampaign';
 import DragonneauCampaign from './campaigns/DragonneauCampaign';
 import CouronneCampaign from './campaigns/CouronneCampaign';
 import IleCampaign from './campaigns/IleCampaign';
+import InstallButton from './components/InstallButton';
 import ParentGuide from './components/ParentGuide';
 import DiceRoller from './components/DiceRoller';
 import DragonHelper from './components/DragonHelper';
@@ -317,6 +318,8 @@ export default function App() {
                 </p>
               </div>
             </DragonForestBanner>
+
+            <InstallButton />
 
             {/* Onglets */}
             <div className="glass-dark backdrop-blur-md rounded-2xl p-1.5 mb-8 grid grid-cols-3 gap-1.5">

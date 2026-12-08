@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { prefersReduced } from '../lib/motion';
+import { prefersReduced, useMotionReduced } from '../lib/motion';
 import { motion } from 'motion/react';
-import { WORLDS } from '../theme/worlds';
-import FantasyScene from './FantasyScene';
+import GateScenery from './GateScenery';
+import PortalSparks from './PortalSparks';
 
 /**
  * Écran d'entrée : un portail d'énergie tourbillonnante (rendu en temps réel
- * par un shader WebGL) au fond d'une grotte aux cristaux. En le franchissant, la caméra
+ * par un shader WebGL) entouré de pierres runiques dans la forêt des dragons. En le franchissant, la caméra
  * plonge dedans, puis le monde apparaît derrière.
  */
 
@@ -144,6 +144,47 @@ function usePortalShader(canvasRef: React.RefObject<HTMLCanvasElement | null>) {
   return supported;
 }
 
+const RUNES = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃ';
+
+/** L'arche : douze pierres taillées autour du portail, chacune avec sa rune qui s'allume. */
+function StoneRing({ still }: { still: boolean }) {
+  return (
+    <svg viewBox="0 0 200 200" className="absolute inset-0 w-full h-full overflow-visible" aria-hidden="true">
+      <defs>
+        <radialGradient id="pierre" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="104">
+          <stop offset="0.76" stopColor="#5d557f" />
+          <stop offset="0.9" stopColor="#332d55" />
+          <stop offset="1" stopColor="#18142f" />
+        </radialGradient>
+      </defs>
+      {Array.from(RUNES).map((rune, i) => (
+        <g key={rune} transform={`rotate(${i * 30} 100 100)`}>
+          <path
+            d="M75.1 7.1 A96 96 0 0 1 124.9 7.1 L119.9 25.7 A76.8 76.8 0 0 0 80.1 25.7 Z"
+            fill="url(#pierre)"
+            stroke="#120f26"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <motion.text
+            x="100"
+            y="20"
+            textAnchor="middle"
+            fontSize="12.5"
+            fill="#fde68a"
+            style={{ filter: 'drop-shadow(0 0 3px #fbbf24)' }}
+            initial={{ opacity: 0.8 }}
+            animate={still ? { opacity: 0.8 } : { opacity: [0.6, 1, 0.6] }}
+            transition={{ duration: 3, delay: i * 0.25, repeat: still ? 0 : Infinity }}
+          >
+            {rune}
+          </motion.text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 interface PortalGateProps {
   key?: string; // @types/react absent du projet : on déclare key explicitement
   onEnter: () => void;
@@ -153,12 +194,12 @@ export default function PortalGate({ onEnter }: PortalGateProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const supported = usePortalShader(canvasRef);
   const [entering, setEntering] = useState(false);
+  const reduced = useMotionReduced();
 
   const enter = () => {
     if (entering) return;
     setEntering(true);
-    const reduced = prefersReduced();
-    window.setTimeout(onEnter, reduced ? 0 : 1250);
+    window.setTimeout(onEnter, prefersReduced() ? 0 : 1250);
   };
 
   return (
@@ -167,17 +208,10 @@ export default function PortalGate({ onEnter }: PortalGateProps) {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.7 }}
     >
-      {/* La grotte aux cristaux */}
-      <motion.div
-        className={`absolute inset-0 bg-gradient-to-b ${WORLDS.gate.fallback}`}
-        animate={{ scale: entering ? 1.6 : 1 }}
-        transition={{ duration: 1.3, ease: 'easeIn' }}
-      >
-        <FantasyScene world="gate" className="absolute inset-0 w-full h-full" />
-      </motion.div>
-      <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/55" />
+      {/* La forêt enchantée et ses habitants */}
+      <GateScenery entering={entering} />
 
-      <div className="relative z-10 h-full flex flex-col items-center justify-center px-6 text-center">
+      <div className="relative z-10 h-full flex flex-col items-center justify-center px-6 pb-[12vh] text-center">
         <motion.p
           className="font-display text-amber-200/80 tracking-[0.35em] text-xs sm:text-sm uppercase mb-3"
           initial={{ opacity: 0, y: -10 }}
@@ -199,7 +233,7 @@ export default function PortalGate({ onEnter }: PortalGateProps) {
         <motion.button
           onClick={enter}
           aria-label="Franchir le portail"
-          className="relative my-6 sm:my-8 w-[min(78vw,54vh,420px)] aspect-square rounded-full focus:outline-none"
+          className="relative my-6 sm:my-8 w-[min(80vw,46vh,420px)] aspect-square rounded-full focus:outline-none"
           initial={{ opacity: 0, scale: 0.6 }}
           animate={entering ? { scale: 9, opacity: 1 } : { opacity: 1, scale: 1 }}
           transition={entering ? { duration: 1.25, ease: [0.6, 0, 0.9, 0.4] } : { duration: 1.2, delay: 0.2, ease: 'easeOut' }}
@@ -219,28 +253,8 @@ export default function PortalGate({ onEnter }: PortalGateProps) {
             />
           )}
 
-          {/* Anneaux de runes qui tournent */}
-          <motion.svg
-            viewBox="0 0 200 200"
-            className="absolute inset-0 w-full h-full"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 90, repeat: Infinity, ease: 'linear' }}
-          >
-            <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(253,230,138,0.55)" strokeWidth="0.6" />
-            <circle cx="100" cy="100" r="96" fill="none" stroke="rgba(253,230,138,0.25)" strokeWidth="0.4" />
-            {Array.from({ length: 36 }).map((_, i) => (
-              <line
-                key={i}
-                x1="100"
-                y1={i % 3 === 0 ? 4 : 6}
-                x2="100"
-                y2="12"
-                stroke="rgba(253,230,138,0.7)"
-                strokeWidth={i % 3 === 0 ? 1 : 0.5}
-                transform={`rotate(${i * 10} 100 100)`}
-              />
-            ))}
-          </motion.svg>
+          <StoneRing still={reduced} />
+          {!reduced && <PortalSparks />}
         </motion.button>
 
         <motion.div
@@ -250,11 +264,11 @@ export default function PortalGate({ onEnter }: PortalGateProps) {
         >
           <button
             onClick={enter}
-            className="font-display tracking-[0.2em] uppercase text-sm sm:text-base text-amber-100 border border-amber-200/50 bg-black/30 backdrop-blur-sm px-7 py-3 rounded-full hover:bg-amber-200/15 hover:border-amber-200 transition-colors"
+            className="font-display tracking-[0.2em] uppercase text-sm sm:text-base text-amber-100 border border-amber-200/50 bg-black/55 backdrop-blur-sm px-7 py-3 rounded-full hover:bg-amber-200/15 hover:border-amber-200 transition-colors"
           >
             Franchir le portail
           </button>
-          <p className="mt-4 text-slate-300/70 text-sm italic">Un autre monde vous attend de l'autre côté…</p>
+          <p className="mt-3 text-slate-100/90 text-sm italic drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">Un autre monde vous attend de l'autre côté…</p>
         </motion.div>
       </div>
 
